@@ -16,6 +16,7 @@
       "docs/PRD.md",
       "docs/STRUCTURE.md",
       "npm/",
+      "examples/",
       "scripts/",
       "tests/"
     ]
