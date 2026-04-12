@@ -1,6 +1,6 @@
 {
   "name": "@posaune0423/kms-viem-account-mini",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "exports": "./src/mod.ts",
   "publish": {
     "exclude": [
@@ -26,6 +26,7 @@
     "frozen": true
   },
   "lint": {
+    "exclude": ["examples/minimum-bun"],
     "rules": {
       "exclude": ["no-import-prefix"]
     }
