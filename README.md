@@ -1,4 +1,4 @@
-# 🔐 kms-viem-account-mini
+<h1 align="center">🔐 kms-viem-account-mini</h1>
 
 <table align="center">
   <tr>
