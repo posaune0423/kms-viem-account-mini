@@ -21,8 +21,20 @@
 </p>
 
 <p align="center">
+  <a href="https://jsr.io/@posaune0423/kms-viem-account-mini">
+    <img src="https://jsr.io/badges/@posaune0423/kms-viem-account-mini" alt="JSR package" />
+  </a>
+  <a href="https://jsr.io/@posaune0423/kms-viem-account-mini">
+    <img src="https://jsr.io/badges/@posaune0423/kms-viem-account-mini/score" alt="JSR score" />
+  </a>
   <a href="https://github.com/posaune0423/kms-viem-account-mini/actions/workflows/ci.yml">
     <img src="https://github.com/posaune0423/kms-viem-account-mini/actions/workflows/ci.yml/badge.svg" alt="CI" />
+  </a>
+  <a href="https://www.npmjs.com/package/kms-viem-account-mini">
+    <img src="https://img.shields.io/npm/v/kms-viem-account-mini.svg" alt="npm package" />
+  </a>
+  <a href="https://npmjs.org/package/kms-viem-account-mini">
+    <img src="https://img.shields.io/npm/d18m/kms-viem-account-mini" alt="npm downloads" />
   </a>
   <a href="https://deno.com/">
     <img src="https://img.shields.io/badge/Deno-2.x-000000?logo=deno&logoColor=white" alt="Deno 2" />
@@ -33,8 +45,6 @@
   <a href="https://viem.sh/">
     <img src="https://img.shields.io/badge/viem-2.x-6C47FF" alt="viem" />
   </a>
-  <img src="https://img.shields.io/badge/npm-ready-CB3837?logo=npm&logoColor=white" alt="npm ready" />
-  <img src="https://img.shields.io/badge/JSR-ready-000000" alt="JSR ready" />
   <a href="https://github.com/posaune0423/kms-viem-account-mini/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" />
   </a>
