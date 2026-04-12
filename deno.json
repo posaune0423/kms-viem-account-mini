@@ -1,0 +1,15 @@
+{
+  "tasks": {
+    "fmt": "deno fmt",
+    "lint": "deno lint",
+    "test": "deno test",
+    "test:unit": "deno test tests/unit",
+    "test:integration": "deno test tests/integration --allow-env --allow-net"
+  },
+  "imports": {
+    "@aws-sdk/client-kms": "npm:@aws-sdk/client-kms@3.1029.0",
+    "@std/assert": "jsr:@std/assert@1",
+    "viem": "npm:viem@2.47.12",
+    "viem/accounts": "npm:viem@2.47.12/accounts"
+  }
+}
