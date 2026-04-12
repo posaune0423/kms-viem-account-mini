@@ -124,6 +124,31 @@ export async function createKmsLocalAccount(
   };
 }
 
+/**
+ * Create a `viem`-compatible account backed by an AWS KMS secp256k1 key.
+ *
+ * The returned account derives its Ethereum address from `GetPublicKey`, then
+ * uses KMS `Sign` for all signing operations while keeping the private key
+ * inside AWS KMS.
+ *
+ * @param config AWS KMS key selection and optional region override.
+ * @returns A `viem` local account with `sign`, `signMessage`,
+ * `signTypedData`, and `signTransaction`.
+ *
+ * @example
+ * ```ts
+ * import { createKmsAccount } from "@posaune0423/kms-viem-account-mini";
+ *
+ * const account = await createKmsAccount({
+ *   keyId: process.env.AWS_KMS_KEY_ID!,
+ *   region: "ap-northeast-1",
+ * });
+ *
+ * const signature = await account.signMessage({
+ *   message: "hello from AWS KMS",
+ * });
+ * ```
+ */
 export async function createKmsAccount(
   config: CreateKmsAccountConfig,
 ): Promise<KmsLocalAccount> {

@@ -84,5 +84,3 @@ jobs:
         if: steps.npm_version.outputs.should_publish == 'true'
         working-directory: npm
         run: npm publish --provenance --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

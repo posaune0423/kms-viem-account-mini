@@ -1,6 +1,6 @@
 {
   "name": "@posaune0423/kms-viem-account-mini",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "exports": "./src/mod.ts",
   "publish": {
     "exclude": [
