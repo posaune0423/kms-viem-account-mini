@@ -3,11 +3,11 @@
 <table align="center">
   <tr>
     <td align="center" valign="middle">
-      <img src="./docs/assets/kms-logo.png" alt="AWS KMS" height="120" />
+      <img src="https://raw.githubusercontent.com/posaune0423/kms-viem-account-mini/main/docs/assets/kms-logo.png" alt="AWS KMS" height="120" />
     </td>
     <td width="28"></td>
     <td align="center" valign="middle">
-      <img src="./docs/assets/viem-logo.png" alt="viem" height="120" />
+      <img src="https://raw.githubusercontent.com/posaune0423/kms-viem-account-mini/main/docs/assets/viem-logo.png" alt="viem" height="120" />
     </td>
   </tr>
 </table>
@@ -35,7 +35,7 @@
   </a>
   <img src="https://img.shields.io/badge/npm-ready-CB3837?logo=npm&logoColor=white" alt="npm ready" />
   <img src="https://img.shields.io/badge/JSR-ready-000000" alt="JSR ready" />
-  <a href="./LICENSE">
+  <a href="https://github.com/posaune0423/kms-viem-account-mini/blob/main/LICENSE">
     <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT" />
   </a>
 </p>
