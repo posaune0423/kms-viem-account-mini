@@ -21,9 +21,6 @@ Deno-hardened · JSR / npm ready
 
 ## Quick Start
 
-Use the verified Bun sample in
-[examples/minimum-bun/index.ts](/Users/asumayamada/Private/posaune0423/kms-viem-account-mini/examples/minimum-bun/index.ts).
-
 ### 1. Login to AWS
 
 ```bash
@@ -43,20 +40,39 @@ aws kms create-key \
 
 Copy `KeyMetadata.KeyId`.
 
-### 3. Put the key id in `.env`
+### 3. Export the key id
 
 ```bash
-cat > .env <<'EOF'
-AWS_KMS_KEY_ID=your-key-id
-EOF
+export AWS_KMS_KEY_ID=your-key-id
 ```
 
-### 4. Install and run the sample
+### 4. Clone this repo
 
 ```bash
-cd examples/minimum-bun
+git clone https://github.com/posaune0423/kms-viem-account-mini.git
+```
+
+### 5. Go to the Bun example
+
+```bash
+cd kms-viem-account-mini/examples/minimum-bun
+```
+
+### 6. Install dependencies and run it
+
+```bash
 bun install
-dotenvx run -f ../../.env -- bun run index.ts
+bun run index.ts
+```
+
+Example output:
+
+```ts
+{
+  address: "0xC4902B92CC048194D3cD59047a99347B506FFaeE",
+  message: "hello from AWS KMS",
+  signature: "0x5b6b4c305b3f207f0a8c54ad462ee462fcc5ade246e7f4d03fc83f1e995c4eb0298e304ebbcc505e223534036ee33648a2d5fd241dd267846e792ef87556920f1b",
+}
 ```
 
 If it works, you have:
@@ -65,10 +81,9 @@ If it works, you have:
 - connected it to `viem`
 - produced your first testnet-context signature
 
-The sample itself is in:
+The runnable sample is in:
 
 - [examples/minimum-bun/index.ts](/Users/asumayamada/Private/posaune0423/kms-viem-account-mini/examples/minimum-bun/index.ts)
-- [examples/minimum-bun/package.json](/Users/asumayamada/Private/posaune0423/kms-viem-account-mini/examples/minimum-bun/package.json)
 
 ## API
 
