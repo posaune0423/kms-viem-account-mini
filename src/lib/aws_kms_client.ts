@@ -29,10 +29,6 @@ export function createAwsKmsClient(
 ): AwsKmsClientAdapter {
   const client = new KMSClient({
     region: config.region,
-    credentials: {
-      accessKeyId: config.accessKeyId,
-      secretAccessKey: config.secretAccessKey,
-    },
   });
 
   return {

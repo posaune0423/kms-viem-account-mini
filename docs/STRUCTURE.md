@@ -269,7 +269,8 @@ integration test は Deno docs に沿って object 形式で書きます。
 
 - `Deno.test({ name, ignore, permissions, fn })`
 - env が欠けたら `ignore`
-- `permissions` は env 4 変数と network のみに絞る
+- `permissions` は KMS key id と AWS SDK credential / region 解決に必要な env,
+  network, shared config read に絞る
 - `t.step()` で以下を分ける
   - account 作成
   - message signing
@@ -279,17 +280,11 @@ integration test は Deno docs に沿って object 形式で書きます。
 
 ## Environment Variables
 
-README と integration test で使う env var は次の 4 つだけです。
+README と integration test では、必要に応じて次を使います。
 
 ```bash
 AWS_KMS_KEY_ID=
-AWS_KMS_REGION=
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
+AWS_REGION=
 ```
 
-次は使いません。
-
-- `AWS_SESSION_TOKEN`
-- `RPC_URL`
-- chain 切替 env
+AWS credential 自体は AWS SDK の default provider chain に解決させます。

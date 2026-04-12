@@ -1,43 +1,100 @@
 # kms-viem-account-mini
 
-AWS KMS の `ECC_SECG_P256K1` 鍵で EVM 署名を行い、`viem` の `account`
-としてそのまま使うための最小依存 Deno ライブラリです。
+> Minimal AWS KMS backed `viem` account for Ethereum signing with
+> `ECC_SECG_P256K1`.
 
-runtime dependency は次の 2 つだけを前提にします。
+[![CI](https://github.com/posaune0423/kms-viem-account-mini/actions/workflows/ci.yml/badge.svg)](https://github.com/posaune0423/kms-viem-account-mini/actions/workflows/ci.yml)
+[![Deno 2](https://img.shields.io/badge/Deno-2.x-000000?logo=deno&logoColor=white)](https://deno.com/)
+[![AWS KMS secp256k1](https://img.shields.io/badge/AWS%20KMS-ECC__SECG__P256K1-FF9900?logo=amazonaws&logoColor=white)](https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)
+[![viem](https://img.shields.io/badge/viem-2.x-6C47FF)](https://viem.sh/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 
-- `viem`
-- `@aws-sdk/client-kms`
+`kms-viem-account-mini` keeps your secp256k1 private key inside AWS KMS and
+still gives you a `viem` account you can hand directly to `createWalletClient`.
 
-## Quick Start
+AWS credentials are resolved by the standard AWS SDK for JavaScript v3 provider
+chain. This library does not require `accessKeyId` or `secretAccessKey` to be
+passed into `createKmsAccount()`.
 
-この章では、AWS KMS の鍵準備から IAM policy、環境変数設定、`viem`
-での署名確認、Sepolia 送信確認までを最短で行う流れをまとめます。
+## Why this exists
 
-### 1. Prerequisites
+- Keep Ethereum signing keys inside AWS KMS instead of process memory.
+- Use the account directly with `viem` without a custom signer abstraction.
+- Minimize runtime dependencies to `viem` and `@aws-sdk/client-kms`.
+- Parse only the specific DER structures returned by KMS instead of pulling in a
+  general ASN.1 stack.
 
-以下を前提にします。
+## Minimal usage
 
-- Deno がインストール済みである
-- AWS KMS に `ECC_SECG_P256K1` 鍵が存在する
-- IAM user に `kms:GetPublicKey` と `kms:Sign` 権限がある
-- KMS 由来 address に Sepolia ETH が入っている
+Install the package:
 
-### 2. Create or Select a KMS Key
+```bash
+npm install kms-viem-account-mini
+```
 
-AWS KMS 上で署名用の `ECC_SECG_P256K1` 鍵を用意します。
+The smallest useful flow is: create the account and sign a message.
 
-- Key spec は `ECC_SECG_P256K1`
-- Key usage は `SIGN_VERIFY`
-- 作成後に key ARN か key ID を控える
+```ts
+import { createKmsAccount } from "kms-viem-account-mini";
 
-このライブラリはその鍵に対して次の 2 操作だけを使います。
+const account = await createKmsAccount({
+  keyId: "12345678-1234-1234-1234-1234567890ab",
+  region: "ap-northeast-1",
+});
 
-- `kms:GetPublicKey`
-- `kms:Sign`
+const signature = await account.signMessage({
+  message: "hello from AWS KMS",
+});
 
-### 3. Attach a Minimal IAM Policy
+console.log(account.address);
+console.log(signature);
+```
 
-IAM user には、対象 KMS key に対して最小権限だけを与えます。
+## Quick start
+
+This is the fastest end-to-end path from creating an AWS KMS key to producing a
+`viem` signature.
+
+### 1. Install the package
+
+```bash
+npm install kms-viem-account-mini
+npm install --save-dev tsx typescript
+```
+
+### 2. Authenticate with AWS
+
+Use any standard AWS SDK authentication flow. For local development, AWS
+recommends the shared config / profile flow such as AWS IAM Identity Center:
+
+```bash
+aws sso login
+```
+
+If you already use environment credentials, ECS task roles, EC2 instance
+profiles, or shared credentials files, the SDK will use those automatically.
+
+### 3. Create a secp256k1 signing key in AWS KMS
+
+```bash
+aws kms create-key \
+  --region ap-northeast-1 \
+  --key-spec ECC_SECG_P256K1 \
+  --key-usage SIGN_VERIFY
+```
+
+Copy the returned `KeyMetadata.KeyId` or `KeyMetadata.Arn` and paste it into
+your app.
+
+Example:
+
+`12345678-1234-1234-1234-1234567890ab`
+
+### 4. Attach the minimum IAM permissions
+
+If your current principal does not already have the right permissions, allow
+only these two actions on the single key. Here the IAM `Resource` should still
+be the full key ARN:
 
 ```json
 {
@@ -46,47 +103,70 @@ IAM user には、対象 KMS key に対して最小権限だけを与えます�
     {
       "Effect": "Allow",
       "Action": ["kms:GetPublicKey", "kms:Sign"],
-      "Resource": "arn:aws:kms:ap-northeast-1:337834377699:key/867d67e1-3f3c-4ab1-845f-13337c86064f"
+      "Resource": "arn:aws:kms:ap-northeast-1:123456789012:key/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
     }
   ]
 }
 ```
 
-注意点は以下です。
+### 5. Create a quickstart script
 
-- `Resource` は自分の KMS key ARN に置き換える
-- policy はできるだけ key 単位で絞る
-- この quick start では追加権限を前提にしない
-
-### 4. Export Environment Variables
-
-このリポジトリで使う env var は次の 4 つだけです。
-
-```bash
-export AWS_KMS_KEY_ID="arn:aws:kms:ap-northeast-1:123456789012:key/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
-export AWS_KMS_REGION="ap-northeast-1"
-export AWS_ACCESS_KEY_ID="AKIAxxxxxxxxxxxxxxxx"
-export AWS_SECRET_ACCESS_KEY="xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
-```
-
-この quick start では以下は使いません。
-
-- `AWS_SESSION_TOKEN`
-- `RPC_URL`
-- 独自の chain 切替 env var
-
-### 5. Create a KMS Account
+Create `quickstart.ts`:
 
 ```ts
-import { createWalletClient, http } from "viem";
-import { sepolia } from "viem/chains";
-import { createKmsAccount } from "./src/mod.ts";
+import { createKmsAccount } from "kms-viem-account-mini";
 
 const account = await createKmsAccount({
-  keyId: Deno.env.get("AWS_KMS_KEY_ID")!,
-  region: Deno.env.get("AWS_KMS_REGION")!,
-  accessKeyId: Deno.env.get("AWS_ACCESS_KEY_ID")!,
-  secretAccessKey: Deno.env.get("AWS_SECRET_ACCESS_KEY")!,
+  keyId: "12345678-1234-1234-1234-1234567890ab",
+  region: "ap-northeast-1",
+});
+
+const signature = await account.signMessage({
+  message: "kms-viem-account-mini quick start",
+});
+
+console.log({ address: account.address, signature });
+```
+
+### 6. Run it
+
+```bash
+npx tsx quickstart.ts
+```
+
+If everything is wired correctly, you will get:
+
+- the Ethereum address derived from the KMS public key
+- a valid EIP-191 signature produced through AWS KMS
+
+## Supported operations
+
+The returned account is `viem`-compatible and supports:
+
+- `sign({ hash })`
+- `signMessage({ message })`
+- `signTypedData(...)`
+- `signTransaction(...)`
+
+## Use with viem
+
+If you want to pass the account into a `viem` wallet client, install `viem`
+alongside the package:
+
+```bash
+npm install kms-viem-account-mini viem
+```
+
+Then use it like a normal `viem` account:
+
+```ts
+import { createKmsAccount } from "kms-viem-account-mini";
+import { createWalletClient, http } from "viem";
+import { sepolia } from "viem/chains";
+
+const account = await createKmsAccount({
+  keyId: "12345678-1234-1234-1234-1234567890ab",
+  region: "ap-northeast-1",
 });
 
 const walletClient = createWalletClient({
@@ -95,117 +175,64 @@ const walletClient = createWalletClient({
   transport: http("https://ethereum-sepolia-rpc.publicnode.com"),
 });
 
-console.log(account.address);
-```
-
-期待する利用感は、`createWalletClient({ account, chain, transport })`
-にそのまま挿せることです。
-
-### 6. Verify Message Signing
-
-```ts
 const signature = await walletClient.signMessage({
   account,
-  message: "kms-viem-account-mini quick start",
+  message: "hello from viem",
 });
-
-console.log(signature);
 ```
 
-### 7. Verify Typed Data Signing
+For a full network-backed flow, see
+[`tests/integration/account_sepolia_test.ts`](tests/integration/account_sepolia_test.ts).
 
-```ts
-const signature = await walletClient.signTypedData({
-  account,
-  domain: {
-    name: "kms-viem-account-mini",
-    version: "1",
-    chainId: sepolia.id,
-  },
-  primaryType: "Greeting",
-  types: {
-    Greeting: [{ name: "message", type: "string" }],
-  },
-  message: {
-    message: "hello from aws kms",
-  },
-});
+## Security model
 
-console.log(signature);
-```
-
-### 8. Send a Test Transaction on Sepolia
-
-integration test と同じ前提で、Sepolia に実送信して疎通確認します。送信元
-address に Sepolia ETH がない場合は失敗します。
-
-```ts
-const hash = await walletClient.sendTransaction({
-  account,
-  chain: sepolia,
-  to: account.address,
-  value: 0n,
-});
-
-console.log(hash);
-```
-
-receipt まで確認する場合は public client を併用します。
-
-```ts
-import { createPublicClient, http } from "viem";
-import { sepolia } from "viem/chains";
-
-const publicClient = createPublicClient({
-  chain: sepolia,
-  transport: http("https://ethereum-sepolia-rpc.publicnode.com"),
-});
-
-const receipt = await publicClient.waitForTransactionReceipt({ hash });
-console.log(receipt.status);
-```
+- The private key never leaves AWS KMS.
+- Only `kms:GetPublicKey` and `kms:Sign` are required at runtime.
+- KMS DER responses are parsed by a small purpose-built reader instead of a
+  general ASN.1 dependency.
+- High-`s` signatures are normalized to low-`s` before Ethereum serialization.
+- Dependencies are constrained through frozen lockfiles, `minimumDependencyAge`,
+  and `nodeModulesDir: "none"`.
 
 ## Testing
 
-unit test と integration test は分離します。
-
-### Unit Tests
+Install and resolve dependencies through the repo's hardened Deno configuration:
 
 ```bash
-deno test tests/unit
+deno task install:secure
 ```
 
-対象は以下です。
-
-- DER parser
-- public key parser
-- signature parser
-- low-s 正規化
-- v recovery
-- account 基本挙動
-
-### Integration Tests
+Run the checks:
 
 ```bash
-deno test tests/integration --allow-env --allow-net
+deno task lint
+deno task test:unit
+deno task test:integration
+deno task audit
 ```
 
-integration test の性質は以下です。
+Build the npm package with dnt:
 
-- 実 AWS KMS を使う
-- Sepolia に実送信する
-- required env var が足りなければ skip する
-- funded されていないと送信で失敗する
+```bash
+deno task build:npm -- 0.1.0
+```
 
-## Security Notes
+Notes:
 
-このライブラリの設計意図は次の通りです。
+- `test:integration` uses real AWS KMS.
+- The Sepolia transaction part requires the derived address to be pre-funded.
+- If `AWS_KMS_KEY_ID` is missing, the integration test is ignored.
+- The npm build emits `npm/package.json` with the package metadata for
+  `kms-viem-account-mini` and includes the root `LICENSE` and `README.md`.
 
-- 秘密鍵をアプリケーション外の AWS KMS に留める
-- dependency を最小化して auditability を上げる
-- 汎用 ASN.1 ではなく、KMS が返す限定フォーマットだけを読む
+## Project docs
+
+- [Product requirements](docs/PRD.md)
+- [Source layout](docs/STRUCTURE.md)
+- [Integration example](tests/integration/account_sepolia_test.ts)
 
 ## Status
 
-このリポジトリでは、まず docs で API
-と構成を固め、その後に実装を合わせていく前提です。
+This repository is source-first today. The current README intentionally
+documents the flow that already works in-repo, without assuming JSR or npm
+publication metadata is finalized.

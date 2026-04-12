@@ -1,4 +1,7 @@
-import { assertEquals, assertExists } from "@std/assert";
+import {
+  assertEquals,
+  assertExists,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
 import {
   createPublicClient,
   hashMessage,
@@ -11,14 +14,25 @@ import { createKmsAccount } from "../../src/mod.ts";
 
 const REQUIRED_ENV_VARS = [
   "AWS_KMS_KEY_ID",
-  "AWS_KMS_REGION",
-  "AWS_ACCESS_KEY_ID",
-  "AWS_SECRET_ACCESS_KEY",
 ] as const;
 const SEPOLIA_RPC_URL = "https://ethereum-sepolia-rpc.publicnode.com";
 
+function getEnvIfAccessible(
+  name: (typeof REQUIRED_ENV_VARS)[number],
+): string | undefined {
+  try {
+    return Deno.env.get(name);
+  } catch (error) {
+    if (error instanceof Deno.errors.NotCapable) {
+      return undefined;
+    }
+
+    throw error;
+  }
+}
+
 function hasRequiredEnv(): boolean {
-  return REQUIRED_ENV_VARS.every((name) => Boolean(Deno.env.get(name)));
+  return REQUIRED_ENV_VARS.every((name) => Boolean(getEnvIfAccessible(name)));
 }
 
 Deno.test({
@@ -32,9 +46,7 @@ Deno.test({
   async fn(t) {
     const account = await createKmsAccount({
       keyId: Deno.env.get("AWS_KMS_KEY_ID")!,
-      region: Deno.env.get("AWS_KMS_REGION")!,
-      accessKeyId: Deno.env.get("AWS_ACCESS_KEY_ID")!,
-      secretAccessKey: Deno.env.get("AWS_SECRET_ACCESS_KEY")!,
+      region: Deno.env.get("AWS_REGION") ?? Deno.env.get("AWS_KMS_REGION"),
     });
 
     const publicClient = createPublicClient({

@@ -1,4 +1,8 @@
-import { assert, assertEquals, assertExists } from "@std/assert";
+import {
+  assert,
+  assertEquals,
+  assertExists,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
 import type { Hash, TransactionSerializable } from "viem";
 import {
   hashMessage,

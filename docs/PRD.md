@@ -118,9 +118,7 @@ v1 の主 API は factory 関数に固定します。
 ```ts
 type CreateKmsAccountConfig = {
   keyId: string;
-  region: string;
-  accessKeyId: string;
-  secretAccessKey: string;
+  region?: string;
 };
 
 async function createKmsAccount(
@@ -131,7 +129,7 @@ async function createKmsAccount(
 設計方針は以下です。
 
 - 利用者に中間 signer abstraction は要求しない
-- AWS credential は利用者が明示的に渡す
+- AWS credential は AWS SDK の default provider chain に解決させる
 - ライブラリ内部で env を暗黙読取しない
 - 戻り値は `viem/accounts` の `toAccount()` を土台に作る
 - 戻り値は少なくとも次を持つ
@@ -144,14 +142,14 @@ async function createKmsAccount(
   - `signTypedData(parameters)`
   - `signTransaction(transaction, { serializer })`
 
-`README` と integration test では、下記 4 つの env var だけを使って config
-を組み立てます。
+`keyId` はライブラリ呼び出し時の input として明示的に渡します。実際のアプリ では
+`AWS_KMS_KEY_ID` などから読んで渡す想定です。
+
+`README` と integration test では、必要に応じて次の env var を使います。
 
 ```bash
 AWS_KMS_KEY_ID=
-AWS_KMS_REGION=
-AWS_ACCESS_KEY_ID=
-AWS_SECRET_ACCESS_KEY=
+AWS_REGION=
 ```
 
 ## 9. Functional Requirements

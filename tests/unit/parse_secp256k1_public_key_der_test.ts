@@ -1,4 +1,7 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import {
+  assertEquals,
+  assertThrows,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { parseSecp256k1PublicKeyDer } from "../../src/lib/parse_secp256k1_public_key_der.ts";
 import { PublicKeyParseError } from "../../src/utils/errors.ts";
 import {

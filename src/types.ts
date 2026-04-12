@@ -3,9 +3,7 @@ import type { LocalAccount } from "viem/accounts";
 
 export type CreateKmsAccountConfig = {
   keyId: string;
-  region: string;
-  accessKeyId: string;
-  secretAccessKey: string;
+  region?: string;
 };
 
 export type KmsSignatureScalars = {

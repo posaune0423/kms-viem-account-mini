@@ -1,14 +1,27 @@
 {
+  "lock": {
+    "path": "deno.lock",
+    "frozen": true
+  },
+  "lint": {
+    "rules": {
+      "exclude": ["no-import-prefix"]
+    }
+  },
+  "nodeModulesDir": "none",
+  "minimumDependencyAge": "P14D",
   "tasks": {
+    "build:npm": "deno run -A scripts/build_npm.ts",
+    "install:secure": "deno install",
+    "audit": "deno audit --level=high",
     "fmt": "deno fmt",
     "lint": "deno lint",
     "test": "deno test",
     "test:unit": "deno test tests/unit",
-    "test:integration": "deno test tests/integration --allow-env --allow-net"
+    "test:integration": "deno test tests/integration --allow-env=AWS_KMS_KEY_ID,AWS_KMS_REGION,AWS_REGION,AWS_ACCESS_KEY_ID,AWS_SECRET_ACCESS_KEY,AWS_SESSION_TOKEN,AWS_PROFILE,AWS_SHARED_CREDENTIALS_FILE,AWS_CONFIG_FILE,AWS_SDK_LOAD_CONFIG --allow-net --allow-sys --allow-read"
   },
   "imports": {
     "@aws-sdk/client-kms": "npm:@aws-sdk/client-kms@3.1029.0",
-    "@std/assert": "jsr:@std/assert@1",
     "viem": "npm:viem@2.47.12",
     "viem/accounts": "npm:viem@2.47.12/accounts"
   }

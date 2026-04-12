@@ -1,7 +1,14 @@
 name: Publish NPM
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, for example 0.1.0"
+        required: true
 
 jobs:
   publish:
@@ -12,46 +19,70 @@ jobs:
       id-token: write
 
     steps:
-      - name: Checkout repository 🔔
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Deno 🦕
+      - name: Setup Deno
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
 
-      - name: Extract version from deno.json 🏷️
-        id: get_version
-        run: |
-          VERSION=$(deno eval "console.log(JSON.parse(Deno.readTextFileSync('deno.json').replace(/\\/\\/.*/g, '')).version)")
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-          echo "Version extracted: $VERSION"
+      - name: Install dependencies
+        run: deno task install:secure
 
-      - name: Check npm version availability 🔎
-        id: npm_version
+      - name: Check formatting
+        run: deno fmt --check
+
+      - name: Lint
+        run: deno lint
+
+      - name: Run unit tests
+        run: deno test tests/unit
+
+      - name: Resolve package version
+        id: version
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
         run: |
-          if npm view "use-haptic@${VERSION}" version >/dev/null 2>&1; then
+          if [ -n "$INPUT_VERSION" ]; then
+            VERSION="$INPUT_VERSION"
+          else
+            VERSION="${GITHUB_REF_NAME#v}"
+          fi
+
+          if [ -z "$VERSION" ]; then
+            echo "Unable to determine package version" >&2
+            exit 1
+          fi
+
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+
+      - name: Check npm version availability
+        id: npm_version
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          if npm view "kms-viem-account-mini@${VERSION}" version >/dev/null 2>&1; then
             echo "should_publish=false" >> "$GITHUB_OUTPUT"
             echo "Version ${VERSION} already exists on npm. Skipping publish."
           else
             echo "should_publish=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build npm package 🔨
+      - name: Build npm package
         if: steps.npm_version.outputs.should_publish == 'true'
-        run: deno run -A scripts/build_npm.ts ${{ env.VERSION }}
+        run: deno run -A scripts/build_npm.ts ${{ steps.version.outputs.value }}
 
-      - name: Setup Node.js 🔧
+      - name: Setup Node.js
         if: steps.npm_version.outputs.should_publish == 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22.x"
           registry-url: "https://registry.npmjs.org"
 
-      - name: Publish to npm 🎁
+      - name: Publish to npm
         if: steps.npm_version.outputs.should_publish == 'true'
-        run: |
-          cd npm
-          npm publish --provenance --access public
+        working-directory: npm
+        run: npm publish --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

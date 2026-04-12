@@ -1,4 +1,7 @@
-import { assertEquals, assertThrows } from "@std/assert";
+import {
+  assertEquals,
+  assertThrows,
+} from "https://deno.land/std@0.224.0/assert/mod.ts";
 import { parseKmsSignatureDer } from "../../src/lib/parse_kms_signature_der.ts";
 import { SignatureParseError } from "../../src/utils/errors.ts";
 import { hexToBytes } from "./fixtures/crypto_fixtures.ts";
