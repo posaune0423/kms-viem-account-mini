@@ -1,4 +1,26 @@
 {
+  "name": "@posaune0423/kms-viem-account-mini",
+  "version": "0.0.1",
+  "exports": "./src/mod.ts",
+  "publish": {
+    "exclude": [
+      ".env.example",
+      ".agents/",
+      ".claude/",
+      ".codex/",
+      ".cursor/",
+      ".github/",
+      ".vscode/",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "docs/PRD.md",
+      "docs/STRUCTURE.md",
+      "docs/misc/",
+      "npm/",
+      "scripts/",
+      "tests/"
+    ]
+  },
   "lock": {
     "path": "deno.lock",
     "frozen": true
