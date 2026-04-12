@@ -1,6 +1,7 @@
 {
   "cSpell.words": ["detecti"],
   "deno.enable": true,
+  "deno.disablePaths": ["examples/minimum-bun"],
   "deno.lint": true,
   "editor.defaultFormatter": "denoland.vscode-deno",
   "prettier.enable": false,

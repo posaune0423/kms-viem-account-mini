@@ -1,37 +1,30 @@
 # 🔐 kms-viem-account-mini
 
-
-|     |     |     |
-| --- | --- | --- |
-|     |     |     |
-
+|   |   |   |
+| - | - | - |
+|   |   |   |
 
 Minimal AWS KMS-backed `viem` account for Ethereum signing.
 
-**Just 2 dependencies: viem + @aws-sdk/client-kms** · TypeScript-native · Deno-hardened · JSR / npm ready
-
-
+**Just 2 dependencies: viem + @aws-sdk/client-kms** · TypeScript-native ·
+Deno-hardened · JSR / npm ready
 
 ## Why
 
 - Dependency footprint is just `viem` and `@aws-sdk/client-kms`.
 - TypeScript-native implementation built with Deno.
 - Uses Deno hardening like frozen lockfiles, `minimumDependencyAge`, and
-`nodeModulesDir: "none"`.
+  `nodeModulesDir: "none"`.
 - Includes a small in-house DER parser for the exact ASN.1 KMS returns, so there
-is no extra ASN.1 dependency.
+  is no extra ASN.1 dependency.
 - Your private key stays in AWS KMS, but you still get a normal `viem` account.
 
 ## Quick Start
 
-### 1. Install
+Use the verified Bun sample in
+[examples/minimum-bun/index.ts](/Users/asumayamada/Private/posaune0423/kms-viem-account-mini/examples/minimum-bun/index.ts).
 
-```bash
-npm install kms-viem-account-mini viem
-npm install --save-dev tsx typescript
-```
-
-### 2. Login to AWS
+### 1. Login to AWS
 
 ```bash
 aws sso login
@@ -39,7 +32,7 @@ aws sso login
 
 Your principal needs `kms:GetPublicKey` and `kms:Sign` on the target key.
 
-### 3. Create a secp256k1 KMS key
+### 2. Create a secp256k1 KMS key
 
 ```bash
 aws kms create-key \
@@ -48,45 +41,22 @@ aws kms create-key \
   --key-usage SIGN_VERIFY
 ```
 
-Copy `KeyMetadata.KeyId` and paste it into the script below.
+Copy `KeyMetadata.KeyId`.
 
-### 4. Sign your first message with a Sepolia wallet client
-
-Create `quickstart.ts`:
-
-```ts
-import { createKmsAccount } from "kms-viem-account-mini";
-import { createWalletClient, http } from "viem";
-import { sepolia } from "viem/chains";
-
-const account = await createKmsAccount({
-  keyId: process.env.AWS_KMS_KEY_ID!,
-  region: "ap-northeast-1",
-});
-
-const walletClient = createWalletClient({
-  account,
-  chain: sepolia,
-  transport: http("https://ethereum-sepolia-rpc.publicnode.com"),
-});
-
-const message = "hello from AWS KMS";
-const signature = await walletClient.signMessage({
-  account,
-  message,
-});
-
-console.log({
-  address: account.address,
-  message,
-  signature,
-});
-```
-
-### 5. Run it
+### 3. Put the key id in `.env`
 
 ```bash
-npx tsx quickstart.ts
+cat > .env <<'EOF'
+AWS_KMS_KEY_ID=your-key-id
+EOF
+```
+
+### 4. Install and run the sample
+
+```bash
+cd examples/minimum-bun
+bun install
+dotenvx run -f ../../.env -- bun run index.ts
 ```
 
 If it works, you have:
@@ -94,6 +64,11 @@ If it works, you have:
 - created a KMS-backed Ethereum account
 - connected it to `viem`
 - produced your first testnet-context signature
+
+The sample itself is in:
+
+- [examples/minimum-bun/index.ts](/Users/asumayamada/Private/posaune0423/kms-viem-account-mini/examples/minimum-bun/index.ts)
+- [examples/minimum-bun/package.json](/Users/asumayamada/Private/posaune0423/kms-viem-account-mini/examples/minimum-bun/package.json)
 
 ## API
 
@@ -103,4 +78,3 @@ If it works, you have:
 - `signMessage({ message })`
 - `signTypedData(...)`
 - `signTransaction(...)`
-
