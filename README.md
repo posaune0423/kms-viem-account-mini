@@ -1,25 +1,44 @@
 # 🔐 kms-viem-account-mini
 
-
-|     |     |     |
-| --- | --- | --- |
-|     |     |     |
-
+<table>
+  <tr>
+    <td valign="middle">
+      <a href="https://docs.aws.amazon.com/kms/">
+        <img src="https://raw.githubusercontent.com/posaune0423/kms-viem-account-mini/main/docs/assets/kms-logo.png" alt="AWS KMS" height="120" />
+      </a>
+    </td>
+    <td width="28"></td>
+    <td valign="middle">
+      <a href="https://viem.sh/">
+        <img src="https://raw.githubusercontent.com/posaune0423/kms-viem-account-mini/main/docs/assets/viem-logo.png" alt="viem" height="120" />
+      </a>
+    </td>
+  </tr>
+</table>
 
 Minimal AWS KMS-backed `viem` account for Ethereum signing.
 
-**Just 2 dependencies: viem + @aws-sdk/client-kms** · TypeScript-native · Deno-hardened · JSR / npm ready
+**Just 2 dependencies: viem + @aws-sdk/client-kms** · TypeScript-native ·
+Deno-hardened · JSR / npm ready
 
-
+[![JSR package](https://jsr.io/badges/@posaune0423/kms-viem-account-mini)](https://jsr.io/@posaune0423/kms-viem-account-mini)
+[![JSR score](https://jsr.io/badges/@posaune0423/kms-viem-account-mini/score)](https://jsr.io/@posaune0423/kms-viem-account-mini)
+[![CI](https://github.com/posaune0423/kms-viem-account-mini/actions/workflows/ci.yml/badge.svg)](https://github.com/posaune0423/kms-viem-account-mini/actions/workflows/ci.yml)
+[![npm package](https://img.shields.io/npm/v/kms-viem-account-mini.svg)](https://www.npmjs.com/package/kms-viem-account-mini)
+[![npm downloads](https://img.shields.io/npm/d18m/kms-viem-account-mini)](https://npmjs.org/package/kms-viem-account-mini)
+[![Deno 2](https://img.shields.io/badge/Deno-2.x-000000?logo=deno&logoColor=white)](https://deno.com/)
+[![AWS KMS secp256k1](https://img.shields.io/badge/AWS%20KMS-ECC__SECG__P256K1-FF9900?logo=amazonaws&logoColor=white)](https://docs.aws.amazon.com/kms/latest/developerguide/symm-asymm-choose-key-spec.html)
+[![viem](https://img.shields.io/badge/viem-2.x-6C47FF)](https://viem.sh/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://github.com/posaune0423/kms-viem-account-mini/blob/main/LICENSE)
 
 ## Why
 
 - Dependency footprint is just `viem` and `@aws-sdk/client-kms`.
 - TypeScript-native implementation built with Deno.
 - Uses Deno hardening like frozen lockfiles, `minimumDependencyAge`, and
-`nodeModulesDir: "none"`.
+  `nodeModulesDir: "none"`.
 - Includes a small in-house DER parser for the exact ASN.1 KMS returns, so there
-is no extra ASN.1 dependency.
+  is no extra ASN.1 dependency.
 - Your private key stays in AWS KMS, but you still get a normal `viem` account.
 
 ## Usage
@@ -127,4 +146,3 @@ The runnable sample is in:
 - `signMessage({ message })`
 - `signTypedData(...)`
 - `signTransaction(...)`
-
