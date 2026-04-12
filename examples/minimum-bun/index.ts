@@ -1,3 +1,4 @@
+import process from "node:process";
 import { createKmsAccount } from "kms-viem-account-mini";
 import { createWalletClient, http } from "viem";
 import { sepolia } from "viem/chains";
