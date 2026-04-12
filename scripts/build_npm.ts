@@ -43,7 +43,7 @@ await build({
     ],
     repository: {
       type: "git",
-      url: "git+https://github.com/posaune0423/kms-viem-account-mini.git",
+      url: "https://github.com/posaune0423/kms-viem-account-mini",
     },
     bugs: {
       url: "https://github.com/posaune0423/kms-viem-account-mini/issues",
